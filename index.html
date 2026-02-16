@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Event</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        #categoryFilter {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            font-size: 1em;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        #categoryFilter:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        .schedule-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+
+        .time {
+            flex: 0 0 120px;
+            font-weight: bold;
+            color: #34495e;
+            font-size: 1.1em;
+        }
+
+        .details {
+            flex-grow: 1;
+            padding-left: 20px;
+        }
+
+        .details h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: #2980b9;
+            font-size: 1.4em;
+        }
+
+        .details p {
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .details .speakers {
+            font-style: italic;
+            color: #666;
+        }
+
+        .details .category-tags span {
+            display: inline-block;
+            background-color: #ecf0f1;
+            color: #7f8c8d;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-right: 5px;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .lunch-break, .transition {
+            background-color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-style: italic;
+            color: #7f8c8d;
+        }
+
+        .transition {
+            font-size: 0.9em;
+            color: #95a5a6;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Tech Talks Day 2026</h1>
+            <p>A full day of insightful technical discussions.</p>
+        </header>
+
+        <div class="controls">
+            <input type="text" id="categoryFilter" placeholder="Filter by category (e.g., AI, Python)">
+        </div>
+
+        <div id="schedule" class="schedule">
+            <!-- Schedule items will be rendered here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const talksData = [
+                {
+                    title: "Introduction to Quantum Computing",
+                    speakers: ["Dr. Alice Smith"],
+                    category: ["Quantum", "Physics"],
+                    duration: 60,
+                    description: "A foundational overview of quantum computing principles and its potential future applications."
+                },
+                {
+                    title: "Advanced AI Ethics",
+                    speakers: ["Prof. Bob Johnson", "Dr. Carol White"],
+                    category: ["AI", "Ethics", "Philosophy"],
+                    duration: 60,
+                    description: "Exploring the complex ethical dilemmas in advanced artificial intelligence development."
+                },
+                {
+                    title: "Microservices Architecture Patterns",
+                    speakers: ["David Green"],
+                    category: ["Software Architecture", "Cloud"],
+                    duration: 60,
+                    description: "Best practices and common patterns for designing and implementing microservices."
+                },
+                {
+                    title: "Securing Web Applications",
+                    speakers: ["Eve Black"],
+                    category: ["Security", "Web Development"],
+                    duration: 60,
+                    description: "Practical strategies and tools to enhance the security of modern web applications."
+                },
+                {
+                    title: "Modern JavaScript Frameworks",
+                    speakers: ["Frank Blue", "Grace Red"],
+                    category: ["JavaScript", "Web Development", "Frontend"],
+                    duration: 60,
+                    description: "A comparative look at the latest trends and features in popular JavaScript frameworks."
+                },
+                {
+                    title: "Data Science with Python",
+                    speakers: ["Heidi Yellow"],
+                    category: ["Data Science", "Python", "Machine Learning"],
+                    duration: 60,
+                    description: "An introduction to data analysis and machine learning techniques using Python."
+                }
+            ];
+
+            function generateSchedule(talks) {
+                const schedule = [];
+                let currentTime = new Date();
+                currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+                const addTime = (date, minutes) => new Date(date.getTime() + minutes * 60000);
+
+                const talksCopy = [...talks]; // Create a mutable copy
+
+                for (let i = 0; i < talksCopy.length; i++) {
+                    // Add talk
+                    const talkStartTime = new Date(currentTime);
+                    const talkEndTime = addTime(talkStartTime, talksCopy[i].duration);
+                    schedule.push({
+                        type: 'talk',
+                        ...talksCopy[i],
+                        startTime: talkStartTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        endTime: talkEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    });
+                    currentTime = talkEndTime;
+
+                    // Add transition (if not the last talk and not before lunch, and not after lunch)
+                    if (i < talksCopy.length - 1 && i !== 2) { // i === 2 is the talk before lunch
+                        schedule.push({
+                            type: 'transition',
+                            title: '10 min Transition',
+                            startTime: currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            endTime: addTime(currentTime, 10).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        });
+                        currentTime = addTime(currentTime, 10);
+                    }
+
+                    // Add lunch break after the 3rd talk (which is at index 2)
+                    if (i === 2) {
+                        const lunchStartTime = new Date(currentTime);
+                        const lunchEndTime = addTime(lunchStartTime, 60); // 1 hour lunch
+                        schedule.push({
+                            type: 'lunch',
+                            title: 'Lunch Break',
+                            duration: 60,
+                            startTime: lunchStartTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            endTime: lunchEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        });
+                        currentTime = lunchEndTime;
+                        // Add a transition after lunch break before the next talk
+                        schedule.push({
+                            type: 'transition',
+                            title: '10 min Transition (after lunch)',
+                            startTime: currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            endTime: addTime(currentTime, 10).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        });
+                        currentTime = addTime(currentTime, 10);
+                    }
+                }
+                return schedule;
+            }
+
+            const fullSchedule = generateSchedule(talksData);
+            const scheduleContainer = document.getElementById('schedule');
+            const categoryFilterInput = document.getElementById('categoryFilter');
+
+            function renderSchedule() {
+                scheduleContainer.innerHTML = ''; // Clear existing schedule
+                fullSchedule.forEach(item => {
+                    let html = '';
+                    if (item.type === 'talk') {
+                        html = `
+                            <div class="schedule-item talk-item" data-categories="${item.category.map(c => c.toLowerCase()).join(' ')}">
+                                <div class="time">${item.startTime} - ${item.endTime}</div>
+                                <div class="details">
+                                    <h3>${item.title}</h3>
+                                    <p class="speakers">${item.speakers.join(' & ')}</p>
+                                    <p>${item.description}</p>
+                                    <div class="category-tags">
+                                        ${item.category.map(cat => `<span>${cat}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else if (item.type === 'lunch') {
+                        html = `
+                            <div class="schedule-item lunch-break" data-categories="lunch">
+                                <div class="time">${item.startTime} - ${item.endTime}</div>
+                                <div class="details">
+                                    <h3>${item.title}</h3>
+                                </div>
+                            </div>
+                        `;
+                    } else if (item.type === 'transition') {
+                        html = `
+                            <div class="schedule-item transition" data-categories="transition">
+                                <div class="time">${item.startTime} - ${item.endTime}</div>
+                                <div class="details">
+                                    <p>${item.title}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    scheduleContainer.innerHTML += html;
+                });
+            }
+
+            // Initial render
+            renderSchedule();
+
+            // Filtering logic
+            categoryFilterInput.addEventListener('keyup', (event) => {
+                const filterText = event.target.value.toLowerCase().trim();
+                const allScheduleItems = document.querySelectorAll('.schedule-item');
+
+                allScheduleItems.forEach(item => {
+                    const categoriesAttr = item.getAttribute('data-categories');
+                    // Check if filterText is empty OR if categoriesAttr includes filterText
+                    if (filterText === '' || (categoriesAttr && categoriesAttr.includes(filterText))) {
+                        item.classList.remove('hidden');
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
